@@ -1,0 +1,25 @@
+# بيانات العيادات — لا تُرفع أبداً إلى أي مستودع
+data/
+media/
+*.db
+*.db-wal
+*.db-shm
+*.zip
+*.log
+
+# المفتاح الخاص وأدوات المالك — للمالك وحده، لا تدخل المستودع
+license-private.key
+license-private.key.*
+issue_license.py
+adminctl.py
+
+# إعداد هذا السيرفر وحده
+tunnel.sh
+tunnel.log
+
+# أثر تشغيل
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عيادتي — نظام إدارة العيادات</title>
+<meta name="description" content="نظام إدارة عيادات الأسنان: مواعيد، ملفات مرضى، وصفات، وأشعة. أنشئ عيادتك التجريبية في دقيقة.">
+<style>
+:root{--bg:#0b1220;--card:#141d2f;--line:#22304a;--ink:#e6edf7;--dim:#8fa2bd;
+--sky:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#fca5a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;
+font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9;
+padding:32px 20px}
+main{max-width:620px;margin:0 auto}
+header{text-align:center;margin-bottom:28px}
+h1{font-size:34px;margin:0 0 8px}
+.lead{color:var(--dim);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+padding:24px;margin-bottom:18px}
+.card h2{font-size:20px;margin:0 0 6px}
+.card p.sub{color:var(--dim);font-size:14px;margin:0 0 18px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+input[type=text],input[type=tel],input[type=password]{width:100%;padding:11px 13px;
+border-radius:10px;border:1px solid var(--line);background:#0d1626;color:var(--ink);
+font:inherit}
+input:focus{outline:2px solid var(--sky);outline-offset:1px;border-color:transparent}
+input[dir=ltr]{direction:ltr}
+.field{margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+button{width:100%;padding:13px;border-radius:10px;border:0;background:var(--sky);
+color:#06111f;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);
+font-weight:600;font-size:14px;padding:10px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.hint.good{color:var(--ok)}.hint.bad{color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin-top:12px;min-height:20px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;
+list-style:none;font-size:14px;color:var(--dim)}
+@media(max-width:560px){.feats{grid-template-columns:1fr}}
+.feats li{padding:10px 12px;background:#0d1626;border:1px solid var(--line);
+border-radius:10px}
+.feats b{color:var(--ink);display:block;font-weight:600}
+.agree{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;
+color:var(--dim);margin:4px 0 16px}
+.agree input{width:auto;margin-top:7px;flex:0 0 auto}
+.agree a{color:var(--sky)}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+summary{cursor:pointer;color:var(--dim);font-size:14px}
+footer{text-align:center;margin-top:30px;font-size:13px;color:#5b6b85}
+footer a{color:#5b6b85;text-decoration:none;margin:0 8px}
+footer a:hover{color:var(--dim)}
+.badge{display:inline-block;font-size:12px;color:var(--warn);
+border:1px solid var(--warn);border-radius:999px;padding:1px 10px;
+margin-bottom:14px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>عيادتي</h1>
+    <p class="lead">نظام إدارة العيادات — مواعيد، ملفات مرضى، وصفات، وأشعة.</p>
+  </header>
+
+  <div class="card">
+    <span class="badge">تجربة مجانية ١٤ يوماً</span>
+    <h2>أنشئ عيادتك التجريبية الآن</h2>
+    <p class="sub">بلا بطاقة بنكية، وبلا اتصال بأحد. عيادتك جاهزة على رابطها الخاص في أقل من دقيقة.</p>
+
+    <form id="su" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="cname">اسم العيادة</label>
+          <input id="cname" type="text" placeholder="عيادة الابتسامة" required>
+        </div>
+        <div class="field">
+          <label for="oname">اسمك</label>
+          <input id="oname" type="text" placeholder="د. أحمد العمري" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="slug">معرّف الرابط (بالإنجليزية)</label>
+        <input id="slug" type="text" dir="ltr" placeholder="dr-ahmed"
+               autocapitalize="off" spellcheck="false" required>
+        <div class="hint" id="slugHint">سيصبح رابط عيادتك: <span dir="ltr" id="slugUrl">…</span></div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="pin">رمز الدخول (٤ أرقام على الأقل)</label>
+          <input id="pin" type="password" dir="ltr" inputmode="numeric"
+                 placeholder="••••" required>
+          <div class="hint">هذا رمزك أنت — لا نضع رمزاً افتراضياً لأي عيادة.</div>
+        </div>
+        <div class="field">
+          <label for="phone">رقم الجوال</label>
+          <input id="phone" type="tel" dir="ltr" placeholder="09xx xxx xxx" required>
+        </div>
+      </div>
+
+      <label class="agree">
+        <input id="agree" type="checkbox">
+        <span>أوافق على <a href="/terms" target="_blank">شروط الاستخدام</a>
+        و<a href="/privacy" target="_blank">سياسة الخصوصية</a>.</span>
+      </label>
+
+      <button type="submit" id="go">أنشئ عيادتي</button>
+      <div class="err" id="err"></div>
+    </form>
+
+    <details>
+      <summary>عندك عيادة مسجّلة من قبل؟ ادخل من رابطها</summary>
+      <div class="field" style="margin-top:14px">
+        <label for="ex">معرّف عيادتك</label>
+        <input id="ex" type="text" dir="ltr" placeholder="clinic-name"
+               autocapitalize="off" spellcheck="false">
+      </div>
+      <button class="ghost" type="button" id="exGo">دخول</button>
+      <div class="err" id="exErr"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>ما الذي تحصل عليه</h2>
+    <p class="sub">كل ما تحتاجه عيادة الأسنان في مكان واحد.</p>
+    <ul class="feats">
+      <li><b>لوحة اليوم</b>المواعيد وحالات المرضى لحظياً</li>
+      <li><b>ملف المريض</b>التاريخ الطبي، الزيارات، والوصفات</li>
+      <li><b>الأشعة والمرفقات</b>حتى ٢٠ ميغا للملف الواحد</li>
+      <li><b>المالية</b>المطلوب والمدفوع والباقي</li>
+      <li><b>الصلاحيات</b>مدير، طبيب، واستقبال — لكلٍّ رمزه</li>
+      <li><b>بيانات منفصلة</b>لكل عيادة قاعدة بياناتها وحدها</li>
+    </ul>
+  </div>
+
+  <footer>
+    © <span id="y"></span> عيادتي
+    <a href="/terms">شروط الاستخدام</a>
+    <a href="/privacy">سياسة الخصوصية</a>
+    <a href="#" id="owner">دخول المالك</a>
+  </footer>
+</main>
+<script>
+var HOST = location.hostname;
+var BASE = HOST.indexOf(".") > -1 ? HOST.slice(HOST.indexOf(".") + 1) : HOST;
+document.getElementById("y").textContent = new Date().getFullYear();
+document.getElementById("owner").href = "https://admin." + BASE + "/";
+
+var f = {
+  cname: document.getElementById("cname"),
+  oname: document.getElementById("oname"),
+  slug:  document.getElementById("slug"),
+  pin:   document.getElementById("pin"),
+  phone: document.getElementById("phone"),
+  agree: document.getElementById("agree"),
+  err:   document.getElementById("err"),
+  go:    document.getElementById("go"),
+  hint:  document.getElementById("slugHint"),
+  url:   document.getElementById("slugUrl")
+};
+
+function say(el, text, kind){
+  el.textContent = text;
+  el.className = "hint" + (kind ? " " + kind : "");
+}
+
+// The slug is the one field with a rule he cannot guess, so it answers while
+// he types rather than after he submits.
+var checkTimer = null;
+f.slug.addEventListener("input", function(){
+  var s = f.slug.value.trim().toLowerCase()
+            .replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-/, "");
+  if (f.slug.value !== s) f.slug.value = s;
+  f.url.textContent = s ? s + "." + BASE : "…";
+  clearTimeout(checkTimer);
+  if (!s) { say(f.hint, "سيصبح رابط عيادتك: …"); return; }
+  say(f.hint, "جارٍ التحقق…");
+  checkTimer = setTimeout(function(){
+    fetch("/api/signup/check?slug=" + encodeURIComponent(s))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d.ok) {
+          say(f.hint, "متاح — سيكون رابطك: " + d.url, "good");
+        } else {
+          say(f.hint, d.reason || "غير متاح", "bad");
+        }
+      })
+      .catch(function(){ say(f.hint, "سيصبح رابط عيادتك: " + s + "." + BASE); });
+  }, 350);
+});
+
+document.getElementById("su").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  f.err.textContent = "";
+  var body = {
+    clinic_name: f.cname.value.trim(),
+    owner_name:  f.oname.value.trim(),
+    slug:        f.slug.value.trim().toLowerCase(),
+    pin:         f.pin.value.trim(),
+    phone:       f.phone.value.trim(),
+    agree:       f.agree.checked
+  };
+  if (!body.clinic_name) { f.err.textContent = "اكتب اسم العيادة"; return; }
+  if (!body.owner_name)  { f.err.textContent = "اكتب اسمك"; return; }
+  if (!body.slug)        { f.err.textContent = "اختر معرّف الرابط"; return; }
+  if (body.pin.length < 4) { f.err.textContent = "الرمز ٤ أرقام على الأقل"; return; }
+  if (!body.agree)       { f.err.textContent = "لا بدّ من الموافقة على الشروط"; return; }
+
+  f.go.disabled = true;
+  f.go.textContent = "جارٍ إنشاء عيادتك…";
+  fetch("/api/signup", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body)
+  }).then(function(r){ return r.json().then(function(d){ return [r.status, d]; }); })
+    .then(function(res){
+      var code = res[0], d = res[1];
+      if (code === 200 && d.ok) { location.href = d.url; return; }
+      f.err.textContent = d.error || "تعذّر إنشاء العيادة";
+      f.go.disabled = false;
+      f.go.textContent = "أنشئ عيادتي";
+    })
+    .catch(function(){
+      f.err.textContent = "تعذّر الاتصال بالخادم — جرّب مرة أخرى";
+      f.go.disabled = false;
+      f.go.textContent = "أنشئ عيادتي";
+    });
+});
+
+function existing(){
+  var s = document.getElementById("ex").value.trim().toLowerCase()
+            .replace(/^https?:\/\//, "").split(".")[0];
+  var e = document.getElementById("exErr");
+  if (!s) { e.textContent = "اكتب معرّف عيادتك"; return; }
+  e.textContent = "";
+  location.href = "https://" + s + "." + BASE + "/";
+}
+document.getElementById("exGo").addEventListener("click", existing);
+document.getElementById("ex").addEventListener("keydown", function(ev){
+  if (ev.key === "Enter") { ev.preventDefault(); existing(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عيادتي — دليل النظام</title>
+<style>
+  :root{
+    --brand:#0d9488; --brand-2:#0f766e; --brand-soft:#ccfbf1;
+    --bg:#eef2f5; --card:#fff; --line:#e3e8ee;
+    --text:#15242b; --muted:#6b7684; --radius:14px;
+    --shadow:0 1px 2px rgba(16,42,67,.06),0 6px 18px rgba(16,42,67,.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text); font-size:16px; line-height:1.75;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Naskh Arabic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  header.hero{
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;border-radius:var(--radius);padding:30px 26px;box-shadow:var(--shadow);
+  }
+  header.hero h1{margin:0 0 6px;font-size:30px;letter-spacing:-.4px}
+  header.hero p{margin:0;opacity:.92;font-size:17px}
+  header.hero .tag{
+    display:inline-block;margin-top:14px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;
+    padding:4px 13px;font-size:13px;
+  }
+  section{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 24px;margin-top:18px;box-shadow:var(--shadow);
+  }
+  h2{
+    margin:0 0 14px;font-size:21px;color:var(--brand-2);
+    padding-bottom:9px;border-bottom:2px solid var(--brand-soft);
+  }
+  h3{margin:20px 0 8px;font-size:17px;color:var(--text)}
+  h3:first-of-type{margin-top:6px}
+  p{margin:0 0 12px}
+  ul{margin:0 0 12px;padding-inline-start:20px}
+  li{margin-bottom:7px}
+  li b{color:var(--brand-2)}
+  .muted{color:var(--muted);font-size:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+  @media(max-width:680px){.grid{grid-template-columns:1fr}}
+  .feat{
+    border:1px solid var(--line);border-radius:11px;padding:13px 15px;background:#fbfcfd;
+  }
+  .feat b{display:block;color:var(--brand-2);margin-bottom:3px;font-size:15.5px}
+  .feat span{font-size:14.5px;color:#3c4a52}
+  table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right}
+  th{background:#f4f7f9;color:var(--brand-2);font-size:14.5px}
+  td.yes{color:#16a34a;font-weight:700}
+  td.no{color:#94a3b8}
+  .note{
+    background:var(--brand-soft);border-inline-start:4px solid var(--brand);
+    border-radius:9px;padding:12px 15px;margin:12px 0;font-size:15px;
+  }
+  .warn{
+    background:#fef3c7;border-inline-start:4px solid #d97706;
+    border-radius:9px;padding:12px 15px;margin:12px 0;font-size:15px;
+  }
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0 0 12px}
+  .steps li{
+    counter-increment:s;position:relative;padding-inline-start:42px;margin-bottom:12px;
+  }
+  .steps li::before{
+    content:counter(s);position:absolute;inset-inline-start:0;top:2px;
+    width:27px;height:27px;border-radius:50%;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;
+  }
+  footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:26px}
+  .print-btn{
+    display:inline-block;margin-top:14px;background:#fff;color:var(--brand-2);
+    border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:8px 16px;
+    font-size:14px;cursor:pointer;font-family:inherit;
+  }
+  @media print{
+    body{background:#fff;font-size:12.5pt;line-height:1.6}
+    .wrap{max-width:none;padding:0}
+    .print-btn{display:none}
+    header.hero{border-radius:0;box-shadow:none;padding:18px 0;background:#fff;color:#0f766e;border-bottom:3px solid var(--brand)}
+    header.hero .tag{background:#f1f5f7;border-color:#d8e0e6;color:#0f766e}
+    section{box-shadow:none;border:0;padding:0;margin-top:16px;break-inside:avoid}
+    h2{break-after:avoid}
+    .feat,.note,.warn,table{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>عيادتي</h1>
+    <p>نظام إدارة العيادة — دليل تعريفي وتشغيلي</p>
+    <span class="tag">يعمل داخل العيادة · بيانات المرضى تبقى عندك</span>
+    <br>
+    <button class="print-btn" onclick="window.print()">طباعة أو حفظ PDF</button>
+  </header>
+
+  <section>
+    <h2>ما هو «عيادتي»</h2>
+    <p>
+      نظام متكامل يدير يوم العيادة من لحظة حجز الموعد حتى تسجيل الزيارة والوصفة والمبلغ:
+      الاستقبال يحجز ويؤكد الحضور، والطبيب يفتح ملف المريض ويسجّل التشخيص والعلاج،
+      والنظام يحفظ كل ذلك في قاعدة بيانات واحدة داخل العيادة.
+    </p>
+    <p>
+      الفكرة الأساسية أن النظام يعمل <b>داخل العيادة نفسها</b>، لا على خدمة خارجية.
+      بيانات مرضاك لا تخرج من عيادتك، والنظام يبقى صالحاً للعمل حتى لو انقطع الإنترنت —
+      الإنترنت يُحتاج فقط لإرسال تذكير واتساب.
+    </p>
+    <div class="note">
+      نسخة مستقلة لكل عيادة. لا توجد قاعدة بيانات مشتركة، ولا يستطيع أي طرف آخر الوصول
+      إلى ملفات مرضاك.
+    </div>
+  </section>
+
+  <section>
+    <h2>الميزات</h2>
+    <div class="grid">
+      <div class="feat"><b>لوحة اليوم</b><span>كل مواعيد اليوم أمامك بحالاتها السبع، وبلمسة واحدة ينقل الموعد من «مجدول» إلى «حضر» فـ«في الانتظار» فـ«عند الطبيب» فـ«مكتمل».</span></div>
+      <div class="feat"><b>التقويم الأسبوعي</b><span>عرض الأسبوع كاملاً لتوزيع المواعيد، مع منع حجز موعدين لنفس الطبيب في الوقت نفسه.</span></div>
+      <div class="feat"><b>ملف المريض</b><span>بيانات التواصل، الميلاد، السجل الطبي (الحساسية، الأمراض المزمنة، الأدوية)، وسجل زياراته السابقة والقادمة.</span></div>
+      <div class="feat"><b>الوصفات الطبية</b><span>كتابة الوصفة وطباعتها على ترويسة العيادة، وإرسالها للمريض على واتساب، مع قائمة أدوية شائعة للإضافة السريعة.</span></div>
+      <div class="feat"><b>الأشعة والمرفقات</b><span>رفع صور الأشعة وملفات PDF إلى ملف المريض حتى 20 ميغابايت للملف، وعرضها في أي وقت.</span></div>
+      <div class="feat"><b>المالية</b><span>تكلفة الزيارة، المدفوع، والمتبقي، مع تقرير شهري لما أُنجز وما حُصّل وما بقي ذمماً.</span></div>
+      <div class="feat"><b>الأطباء والخدمات</b><span>إضافة أطباء العيادة وتخصصاتهم، وقائمة الخدمات بمدتها وسعرها لتُحتسب تلقائياً في الموعد.</span></div>
+      <div class="feat"><b>تذكير واتساب</b><span>رسالة تذكير جاهزة قابلة للتعديل قبل إرسالها بضغطة، لتقليل حالات عدم الحضور.</span></div>
+      <div class="feat"><b>التصدير والنسخ الاحتياطي</b><span>تصدير المواعيد والمرضى إلى ملف Excel/CSV، وأخذ نسخة احتياطية كاملة بملف واحد.</span></div>
+      <div class="feat"><b>الأدوار والصلاحيات</b><span>ثلاثة أدوار مفصولة على مستوى النظام نفسه، لا على مستوى الشاشة فقط.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>الأدوار والصلاحيات</h2>
+    <p>كل مستخدم يدخل برمز PIN خاص به، والرمز نفسه هو ما يحدد هويته — فلا اسم مستخدم يُكتب على لوحة العيادة.</p>
+    <table>
+      <tr>
+        <th>الصلاحية</th><th>المدير</th><th>الطبيب</th><th>موظف الاستقبال</th>
+      </tr>
+      <tr>
+        <td>لوحة المواعيد والحجز</td>
+        <td class="yes">كل الأطباء</td><td class="yes">مواعيده فقط</td><td class="yes">كل الأطباء</td>
+      </tr>
+      <tr>
+        <td>ملفات المرضى</td>
+        <td class="yes">الجميع</td><td class="yes">مرضاه فقط</td><td class="yes">الجميع</td>
+      </tr>
+      <tr>
+        <td>السجل الطبي والوصفات والأشعة</td>
+        <td class="yes">نعم</td><td class="yes">نعم</td><td class="no">لا</td>
+      </tr>
+      <tr>
+        <td>الاطلاع على المبالغ</td>
+        <td class="yes">نعم</td><td class="yes">لمرضاه</td><td class="yes">نعم</td>
+      </tr>
+      <tr>
+        <td>تعديل المبالغ وتحصيلها</td>
+        <td class="yes">نعم</td><td class="no">لا</td><td class="yes">نعم</td>
+      </tr>
+      <tr>
+        <td>إعدادات العيادة والمستخدمون</td>
+        <td class="yes">نعم</td><td class="no">لا</td><td class="no">لا</td>
+      </tr>
+    </table>
+    <p class="muted">
+      الطبيب يرى جدول مواعيده هو فقط، ويفتح ملف المريض فقط إن كان قد زارَه في عيادته.
+      أما داخل ملف مريضه فيرى تاريخه الطبي كاملاً — بما فيه زياراته السابقة لأطباء آخرين —
+      لأن ذلك ضروري لمنع التداخل الدوائي وسلامة التشخيص.
+    </p>
+  </section>
+
+  <section>
+    <h2>طريقة التشغيل</h2>
+
+    <h3>أول مرة</h3>
+    <ol class="steps">
+      <li>ادخل برمز المدير، ثم <b>غيّر الرمز</b> فوراً من تبويب «حسابي».</li>
+      <li>أدخل بيانات العيادة في الإعدادات: الاسم، الهاتف، العنوان، وسطر الترويسة — تظهر على الوصفات الطبية.</li>
+      <li>أضف أطباء العيادة وخدماتها وأسعارها.</li>
+      <li>أنشئ حساباً لكل موظف برمز خاص: طبيب أو استقبال. وإن كان الموظف طبيباً فاربط حسابه بصف الطبيب الذي يخصه.</li>
+      <li>عند الانتهاء من التجربة، اضغط <b>«بدء بياناتي»</b> لمسح بيانات المعاينة والبدء ببيانات العيادة الحقيقية.</li>
+    </ol>
+    <div class="warn">
+      «بدء بياناتي» لا رجعة فيه: يمسح كل بيانات المعاينة. خُذ نسخة احتياطية أولاً إن كانت لديك بيانات حقيقية.
+    </div>
+
+    <h3>الروتين اليومي</h3>
+    <ul>
+      <li><b>الاستقبال</b> يستقبل المريض، يحجزه عند الطبيب المناسب، وعند وصوله ينقل الموعد إلى «حضر» فـ«في الانتظار».</li>
+      <li><b>الطبيب</b> يفتح ملف المريض من لوحة اليوم، يسجّل التشخيص والعلاج والسنّ المعالج، ويكتب الوصفة.</li>
+      <li><b>الاستقبال</b> يقفل الموعد «مكتمل» ويسجّل المبلغ المدفوع.</li>
+      <li><b>المدير</b> يراجع تقرير الشهر: ما أُنجز، ما حُصّل، وما بقي.</li>
+    </ul>
+
+    <h3>من أين يُفتح</h3>
+    <p>
+      من متصفح أي جهاز في العيادة — حاسب الاستقبال، حاسب الطبيب، أو جوال على شبكة العيادة.
+      لا يحتاج أي تثبيت على الأجهزة.
+    </p>
+  </section>
+
+  <section>
+    <h2>النسخ الاحتياطي والاستعادة</h2>
+    <p>
+      النسخة الاحتياطية ملف واحد يحوي كل شيء: المرضى، المواعيد، السجل الطبي، الوصفات،
+      الأطباء، الخدمات، والإعدادات.
+    </p>
+    <ol class="steps">
+      <li>من تبويب <b>الإعدادات</b> اضغط <b>نسخة احتياطية</b> — ينزل ملف واحد إلى جهازك.</li>
+      <li>احفظه <b>خارج جهاز النظام</b>: فلاشة، أو قرص خارجي، أو مساحة سحابية خاصة بالعيادة.</li>
+      <li>للرجوع عن أي خطأ: الإعدادات ← <b>استعادة</b> ← اختر الملف. الاستعادة تُرجع البيانات كما كانت لحظة أخذ النسخة.</li>
+    </ol>
+    <div class="note">
+      <b>متى تأخذها:</b> مرة كل أسبوع على الأقل، وقبل أي تحديث للنظام، وقبل نقل النظام إلى جهاز آخر.
+      نسخة تُؤخذ مرة واحدة عند التركيب لا تحمي شيئاً.
+    </div>
+    <p>
+      الاستعادة لا تمسّ <b>رمز الدخول</b> ولا <b>حالة الاشتراك</b> — عن قصد: نسخة قديمة لا ينبغي
+      أن تعيد فتح النظام أو تغيّر صلاحيته.
+    </p>
+    <p class="muted">
+      صور الأشعة محفوظة كملفات على قرص الجهاز، لا داخل ملف النسخة. انسخ مجلد الصور معها
+      عند نقل النظام أو الاستبدال.
+    </p>
+    <div class="warn">
+      ملف النسخة الاحتياطية يحوي بيانات مرضى كاملة. تعامل معه كملف سري، ولا ترسله في مجموعات
+      أو محادثات غير آمنة.
+    </div>
+  </section>
+
+  <section>
+    <h2>الاشتراك والتفعيل</h2>
+    <ul>
+      <li>عند التركيب تبدأ <b>فترة تجريبية 14 يوماً</b> بكل الميزات مفتوحة، بلا بطاقة ولا دفع.</li>
+      <li>تنتهي التجربة؟ يتحوّل النظام إلى شاشة تفعيل، <b>وبيانات العيادة تبقى سليمة</b> ولا تُمس — العودة تستغرق ثواني بعد إدخال كود التفعيل.</li>
+      <li>كود التفعيل يُدخل من صفحة الاشتراك، وهو مربوط بهذه النسخة وحدها، ويعمل <b>بلا اتصال بالإنترنت</b>.</li>
+      <li>حالة الاشتراك ورقم النسخة ظاهران في أي وقت من: الإعدادات ← الاشتراك والتفعيل.</li>
+    </ul>
+    <div class="note">
+      عند الاقتراب من انتهاء الاشتراك يظهر تنبيه في أعلى الشاشة، لتجديده قبل أن يتوقف العمل.
+    </div>
+  </section>
+
+  <section>
+    <h2>المتطلبات التقنية</h2>
+    <ul>
+      <li>جهاز واحد في العيادة يعمل كخادم للنظام (حاسب عادي يكفي).</li>
+      <li>شبكة داخلية بين الأجهزة، ومتصفح حديث (Chrome أو Edge أو Safari).</li>
+      <li>مساحة تخزين لصور الأشعة تنمو مع عدد المرضى.</li>
+      <li>اتصال بالإنترنت <b>اختياري</b>: يُحتاج فقط لإرسال تذكير واتساب.</li>
+      <li>مكان لحفظ النسخ الاحتياطية خارج الجهاز.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>أسئلة شائعة</h2>
+    <h3>هل يعمل إذا انقطع الإنترنت؟</h3>
+    <p>نعم. الحجز والملفات والوصفات والمالية تعمل كاملة بلا إنترنت. الإنترنت لرسائل الواتساب فقط.</p>
+
+    <h3>أين تُحفظ بيانات مرضاي؟</h3>
+    <p>في قاعدة بيانات داخل جهاز العيادة. لا تُرسل إلى أي خدمة خارجية، ولا يوجد سيرفر مركزي يراها.</p>
+
+    <h3>تعطّل الجهاز — ماذا يحدث؟</h3>
+    <p>تُنصَّب نسخة النظام على جهاز آخر، ثم تُستعاد آخر نسخة احتياطية، فيعود العمل من حيث توقف. لهذا النسخة الاحتياطية المنتظمة هي أهم عادة في النظام.</p>
+
+    <h3>هل يمكن تخصيص الصلاحيات أكثر؟</h3>
+    <p>الصلاحيات الثلاث الحالية (مدير، طبيب، استقبال) تُغطي عمل العيادة الاعتيادي، ويمكن توسيعها عند الحاجة.</p>
+
+    <h3>هل يدعم أكثر من عيادة؟</h3>
+    <p>كل عيادة لها نسختها المستقلة وبياناتها المنفصلة تماماً.</p>
+  </section>
+
+  <footer>
+    عيادتي — نظام إدارة العيادة · دليل تعريفي وتشغيلي
+  </footer>
+
+</div>
+</body>
+</html>

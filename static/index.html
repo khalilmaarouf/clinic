@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عيادتي — نظام إدارة العيادة</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">🦷</span><span id="clinicName">عيادتي</span><span class="brand-sub">نظام إدارة العيادة</span></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-act="tab" data-tab="home">الرئيسية</button>
+    <button class="tab" data-act="tab" data-tab="day">لوحة اليوم</button>
+    <button class="tab" data-act="tab" data-tab="week">الأسبوع</button>
+    <button class="tab" data-act="tab" data-tab="patients">المرضى</button>
+    <button class="tab" data-act="tab" data-tab="money">المالية</button>
+    <button class="tab" data-act="tab" data-tab="settings">الإعدادات</button>
+  </nav>
+  <div class="who" id="whoami"></div>
+</header>
+
+<div class="sub-banner" id="subBanner" hidden></div>
+<div class="pending-banner" id="pendingBanner" hidden></div>
+
+<main>
+
+  <!-- ================= الرئيسية ================= -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <div class="hero-text">
+        <h2 id="homeGreeting">مرحباً</h2>
+        <p id="homeSub"></p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn light" data-act="new-appt" data-date="">+ موعد جديد</button>
+        <button class="btn light" data-act="new-patient">+ مريض جديد</button>
+        <button class="btn light" data-act="tab" data-tab="day">لوحة اليوم ←</button>
+      </div>
+    </div>
+    <div class="stats" id="homeStats"></div>
+    <div class="money-row" id="homeMoney"></div>
+    <div class="home-grid">
+      <div class="panel">
+        <div class="panel-title">في العيادة الآن</div>
+        <div class="panel-body" id="homeNow"></div>
+      </div>
+      <div class="panel" id="homeDistPanel">
+        <div class="panel-title">توزيع اليوم على الأطباء</div>
+        <div class="panel-body" id="homeDoctors"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= لوحة اليوم ================= -->
+  <section id="view-day" class="view" hidden>
+    <div class="view-head">
+      <div class="nav-date">
+        <button class="icon-btn" data-act="shift-day" data-dir="-1" title="اليوم السابق">‹</button>
+        <input type="date" id="dayPicker" aria-label="تاريخ اليوم">
+        <button class="icon-btn" data-act="shift-day" data-dir="1" title="اليوم التالي">›</button>
+        <button class="ghost-btn" data-act="today">اليوم</button>
+      </div>
+      <div class="view-title" id="dayTitle"></div>
+      <button class="btn primary" data-act="new-appt" data-date="">+ موعد جديد</button>
+    </div>
+    <div class="chips" id="dayChips"></div>
+    <div class="board" id="dayBoard"></div>
+  </section>
+
+  <!-- ================= عرض الأسبوع ================= -->
+  <section id="view-week" class="view" hidden>
+    <div class="view-head">
+      <div class="nav-date">
+        <button class="icon-btn" data-act="shift-week" data-dir="-1" title="الأسبوع السابق">‹</button>
+        <button class="ghost-btn" data-act="this-week">هذا الأسبوع</button>
+        <button class="icon-btn" data-act="shift-week" data-dir="1" title="الأسبوع التالي">›</button>
+      </div>
+      <div class="view-title" id="weekTitle"></div>
+      <button class="btn primary" data-act="new-appt" data-date="">+ موعد جديد</button>
+    </div>
+    <div class="week-grid" id="weekGrid"></div>
+  </section>
+
+  <!-- ================= المرضى ================= -->
+  <section id="view-patients" class="view" hidden>
+    <div class="view-head">
+      <input type="search" id="patientSearch" class="search" placeholder="ابحث بالاسم أو الجوال…" aria-label="بحث">
+      <button class="btn primary" data-act="new-patient">+ مريض جديد</button>
+    </div>
+    <div class="list-count" id="patientCount"></div>
+    <div class="patients-list" id="patientsList"></div>
+  </section>
+
+  <!-- ================= المالية ================= -->
+  <section id="view-money" class="view" hidden>
+    <div class="view-head">
+      <div class="nav-date">
+        <button class="icon-btn" data-act="shift-money" data-dir="-1" title="الشهر السابق">‹</button>
+        <button class="ghost-btn" data-act="this-month">هذا الشهر</button>
+        <button class="icon-btn" data-act="shift-money" data-dir="1" title="الشهر التالي">›</button>
+      </div>
+      <div class="view-title" id="moneyTitle"></div>
+    </div>
+    <div class="money-row" id="moneyTotals"></div>
+    <div class="panel">
+      <div class="panel-title">أعمال الشهر</div>
+      <div class="panel-body" id="moneyList"></div>
+    </div>
+  </section>
+
+  <!-- ================= الإعدادات ================= -->
+  <section id="view-settings" class="view" hidden>
+    <div class="view-head"><div class="view-title">الإعدادات</div></div>
+
+    <div class="panel">
+      <div class="panel-title">حسابي</div>
+      <div class="panel-body">
+        <p class="set-note" id="pinWho"></p>
+        <form id="pinForm" autocomplete="off" class="set-form">
+          <div class="row2">
+            <div class="field"><label>الرمز الحالي</label><input id="pinOld" type="password" dir="ltr" required></div>
+            <div class="field"><label>الرمز الجديد</label><input id="pinNew" type="password" dir="ltr" required minlength="4"></div>
+          </div>
+          <button class="btn primary" type="submit">تغيير رمزي</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">الجلسة</div>
+      <div class="panel-body">
+        <button class="btn ghost" data-act="logout">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <!-- everything below belongs to the owner role only -->
+    <div id="adminPanels" data-need="settings">
+
+    <div class="panel" id="subPanel">
+      <div class="panel-title">الاشتراك والتفعيل</div>
+      <div class="panel-body">
+        <p class="set-note" id="subLine">…</p>
+        <div class="sub-inst">
+          <span>معرّف هذا التنصيب</span>
+          <code id="subInstance" dir="ltr">—</code>
+          <button class="btn ghost tiny" type="button" data-act="copy-instance">نسخ</button>
+        </div>
+        <p class="set-note">أرسل هذا المعرّف للحصول على كود التفعيل. الكود يعمل بلا إنترنت.</p>
+        <form id="subForm" autocomplete="off" class="set-form">
+          <div class="field">
+            <label>كود التفعيل</label>
+            <input id="subCode" dir="ltr" autocomplete="off" placeholder="MYD-YYYYMMDD-XXXX-XXXX-XXXX">
+          </div>
+          <button class="btn primary" type="submit">تفعيل</button>
+        </form>
+        <div class="form-error" id="subMsg" hidden></div>
+        <div id="subPreviewWrap" hidden>
+          <p class="set-note" style="margin-top:14px">للعرض على عيادة: أظهر شاشة «انتهى الاشتراك» فوراً دون انتظار انتهاء التجربة.</p>
+          <button class="btn ghost" type="button" data-act="preview-lock">معاينة الشاشة المقفلة</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="setRealPanel">
+      <div class="panel-title">بيانات العيادة الحقيقية</div>
+      <div class="panel-body">
+        <p class="set-note" id="setDataNote"></p>
+        <button class="btn primary" data-act="start-real">بدء بياناتي الحقيقية (حذف البيانات التجريبية)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">بيانات العيادة (تظهر في الوصفات والتذكيرات)</div>
+      <div class="panel-body">
+        <form id="clinicForm" autocomplete="off" class="set-form">
+          <div class="row2">
+            <div class="field"><label>اسم العيادة</label><input id="ciName" placeholder="عيادتي"></div>
+            <div class="field"><label>هاتف العيادة</label><input id="ciPhone" dir="ltr" placeholder="041 000 000"></div>
+          </div>
+          <div class="field"><label>العنوان</label><input id="ciAddress" placeholder="اللاذقية — شارع …"></div>
+          <div class="field"><label>سطر أسفل الوصفة</label><input id="ciFooter" placeholder="مثال: مواعيد العمل 9 صباحاً — 8 مساءً"></div>
+          <button class="btn primary" type="submit">حفظ بيانات العيادة</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">الأطباء</div>
+      <div class="panel-body">
+        <div id="setDoctors"></div>
+        <form id="docForm" autocomplete="off" class="set-form set-add">
+          <div class="row2">
+            <div class="field"><label>اسم الطبيب</label><input id="docName" placeholder="د. …"></div>
+            <div class="field"><label>الاختصاص</label><input id="docSpec" placeholder="أسنان عامة"></div>
+          </div>
+          <button class="btn primary" type="submit">إضافة طبيب</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">الخدمات والأسعار</div>
+      <div class="panel-body">
+        <p class="set-note">عدّل السعر والمدة مباشرة ثم اضغط «حفظ». الأسعار تظهر تلقائياً عند حجز موعد.</p>
+        <div id="setServices"></div>
+        <form id="svcForm" autocomplete="off" class="set-form set-add">
+          <div class="row3">
+            <div class="field"><label>خدمة جديدة</label><input id="svcName" placeholder="مثال: حشو ضرس"></div>
+            <div class="field"><label>المدة (دقيقة)</label><input id="svcDur" type="number" min="5" max="600" value="30" dir="ltr"></div>
+            <div class="field"><label>السعر</label><input id="svcPrice" type="number" min="0" step="any" value="0" dir="ltr"></div>
+          </div>
+          <button class="btn primary" type="submit">إضافة خدمة</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">النسخ الاحتياطي</div>
+      <div class="panel-body">
+        <p class="set-note">نزّل نسخة من كل البيانات (مرضى، مواعيد، وصفات، أشعة) واحفظها عندك. افعلها كل فترة — هذه نسختك الوحيدة خارج الخادم.</p>
+        <a class="btn ghost" href="/api/backup" download>تنزيل نسخة احتياطية (JSON)</a>
+        <p class="set-note" style="margin-top:14px">استرجاع نسخة: اختر ملف JSON كنت نزّلته. <b>الاسترجاع يستبدل كل البيانات الحالية.</b></p>
+        <input type="file" id="restoreFile" accept="application/json,.json">
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">تصدير للتقارير (Excel / CSV)</div>
+      <div class="panel-body">
+        <p class="set-note">ملفات CSV تفتح مباشرة على Excel، واللغة العربية تظهر صحيحة.</p>
+        <div class="export-row">
+          <a class="btn ghost" href="/api/export/appointments.csv" download>كل المواعيد والزيارات</a>
+          <a class="btn ghost" id="expMonth" href="/api/export/appointments.csv" download>مواعيد هذا الشهر</a>
+          <a class="btn ghost" href="/api/export/patients.csv" download>كل المرضى وحساباتهم</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">حسابات الدخول والصلاحيات</div>
+      <div class="panel-body">
+        <p class="set-note">لكل شخص رمزه الخاص، والرمز نفسه هو من يحدد الصلاحية: <b>مدير</b> يرى كل شيء، <b>طبيب</b> يكتب التشخيص والوصفات والأشعة، <b>استقبال</b> يدير المواعيد والحضور والمدفوعات دون أن يرى أي بيانات طبية. لا يمكن تكرار الرمز بين حسابين.</p>
+        <div id="setUsers"></div>
+        <form id="userForm" autocomplete="off" class="set-form set-add">
+          <div class="row3">
+            <div class="field"><label>الاسم</label><input id="usrName" placeholder="مثال: ريم — استقبال"></div>
+            <div class="field"><label>الرمز (4 خانات)</label><input id="usrPin" dir="ltr" inputmode="numeric" minlength="4" placeholder="3333"></div>
+            <div class="field"><label>الصلاحية</label><select id="usrRole"></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>الطبيب المرتبط (لحساب طبيب)</label><select id="usrDoctor"></select></div>
+            <div class="field"><label>الجوال</label><input id="usrPhone" dir="ltr" placeholder="اختياري"></div>
+          </div>
+          <button class="btn primary" type="submit">إضافة حساب</button>
+        </form>
+      </div>
+    </div>
+
+    </div><!-- /adminPanels -->
+  </section>
+
+</main>
+
+<!-- ============ نافذة موعد (جديد / تعديل) ============ -->
+<div class="overlay" id="modalAppt" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3 id="apptModalTitle">موعد جديد</h3><button class="icon-btn" data-act="close" data-close="modalAppt">✕</button></div>
+    <form id="apptForm" autocomplete="off">
+      <input type="hidden" id="afId">
+      <div class="field">
+        <label>المريض</label>
+        <select id="afPatient"></select>
+        <label class="check"><input type="checkbox" id="afNewToggle"> مريض جديد</label>
+      </div>
+      <div class="row2" id="afNewFields" hidden>
+        <div class="field"><label>اسم المريض</label><input id="afNewName" placeholder="الاسم الكامل"></div>
+        <div class="field"><label>الجوال</label><input id="afNewPhone" dir="ltr" placeholder="05xxxxxxxx" inputmode="tel"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>الطبيب</label>
+          <select id="afDoctor"></select>
+        </div>
+        <div class="field">
+          <label>الخدمة</label>
+          <select id="afService"></select>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>التاريخ</label><input type="date" id="afDate"></div>
+        <div class="field"><label>الوقت</label><input type="time" id="afTime" value="09:00"></div>
+        <div class="field"><label>المدة</label><div class="static-val" id="afDur">30 دقيقة</div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>الحالة</label><select id="afStatus"></select></div>
+        <div class="field"><label>ملاحظات</label><input id="afNotes" placeholder="اختياري"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-act="close" data-close="modalAppt">إلغاء</button>
+        <button type="submit" class="btn primary" id="apptSaveBtn">حفظ</button>
+      </div>
+    </form>
+    <div class="form-error" id="apptError" hidden></div>
+  </div>
+</div>
+
+<!-- ============ ملف المريض ============ -->
+<div class="overlay" id="modalPatient" hidden>
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3 id="ptTitle">ملف المريض</h3>
+      <div>
+        <button class="btn ghost sm" data-act="patient-edit" hidden id="ptEditBtn">تعديل</button>
+        <button class="btn primary sm" data-act="pt-book" data-id="">+ موعد</button>
+        <button class="icon-btn" data-act="close" data-close="modalPatient">✕</button>
+      </div>
+    </div>
+    <div class="pt-info" id="ptInfo"></div>
+    <div id="ptMedWrap" data-need="clinical"><div class="pt-med" id="ptMed"></div></div>
+    <div class="pt-sec-title">مواعيد قادمة</div>
+    <div class="pt-list" id="ptUpcoming"></div>
+    <div class="pt-sec-title">مواعيد سابقة والعلاجات</div>
+    <div class="pt-list" id="ptPast"></div>
+    <div id="ptRxWrap" data-need="clinical">
+      <div class="pt-sec-title">
+        الوصفات الطبية
+        <button class="btn primary sm" data-act="new-rx" data-id="" id="ptRxBtn">+ وصفة</button>
+      </div>
+      <div class="pt-list" id="ptRx"></div>
+    </div>
+    <div id="ptAttWrap" data-need="clinical">
+      <div class="pt-sec-title">
+        الأشعة والمرفقات
+        <button class="btn primary sm" data-act="new-att" data-id="" id="ptAttBtn">+ صورة / ملف</button>
+      </div>
+      <div class="att-grid" id="ptAtt"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ملف الزيارة (حضور + علاج + دفع) ============ -->
+<div class="overlay" id="modalVisit" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3 id="visitTitle">ملف الزيارة</h3><button class="icon-btn" data-act="close" data-close="modalVisit">✕</button></div>
+    <div class="visit-head" id="visitHead"></div>
+    <form id="visitForm" autocomplete="off">
+      <input type="hidden" id="vfId">
+
+      <div class="visit-att" id="visitAtt"></div>
+
+      <div id="vfClinical" data-need="clinical">
+        <div class="field"><label>التشخيص</label><input id="vfDiag" placeholder="مثال: تسوس عميق في الضرس 36"></div>
+        <div class="row2">
+          <div class="field"><label>العلاج المنفَّذ</label><input id="vfTreat" placeholder="مثال: حشو ضرس"></div>
+          <div class="field"><label>رقم السن</label><input id="vfTooth" dir="ltr" placeholder="36"></div>
+        </div>
+        <div class="field"><label>ملاحظات الزيارة</label><textarea id="vfNotes" rows="2"></textarea></div>
+      </div>
+
+      <div class="money-inline" id="vfMoneyInputs" data-need="money_write">
+        <div class="field"><label>الكلفة</label><input id="vfCost" type="number" min="0" step="any" dir="ltr" value="0"></div>
+        <div class="field"><label>المدفوع</label><input id="vfPaid" type="number" min="0" step="any" dir="ltr" value="0"></div>
+        <div class="field"><label>الباقي</label><div class="static-val" id="vfDue">0</div></div>
+      </div>
+      <div class="money-ro" id="vfMoneyRO" data-need-not="money_write" hidden></div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-act="visit-rx" data-need="clinical">+ وصفة لهذا المريض</button>
+        <button type="button" class="btn ghost" data-act="visit-att" data-need="clinical">+ أشعة / مرفق</button>
+        <button type="button" class="btn ghost" data-act="close" data-close="modalVisit">إغلاق</button>
+        <button type="submit" class="btn primary">حفظ الزيارة</button>
+      </div>
+    </form>
+    <div class="form-error" id="visitError" hidden></div>
+  </div>
+</div>
+
+<!-- ============ رفع أشعة / مرفق ============ -->
+<div class="overlay" id="modalAtt" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>إضافة صورة أشعة أو ملف</h3><button class="icon-btn" data-act="close" data-close="modalAtt">✕</button></div>
+    <form id="attForm" autocomplete="off">
+      <input type="hidden" id="attPatient">
+      <input type="hidden" id="attAppt">
+      <div class="field">
+        <label>الملف (صورة أو PDF — حتى 20 ميغابايت)</label>
+        <input type="file" id="attFile" accept="image/*,application/pdf" capture="environment" required>
+      </div>
+      <div class="row2">
+        <div class="field"><label>النوع</label>
+          <select id="attKind">
+            <option value="xray">صورة أشعة</option>
+            <option value="photo">صورة فموية / سريرية</option>
+            <option value="report">تقرير أو تحليل</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+        <div class="field"><label>التاريخ</label><input type="date" id="attDate"></div>
+      </div>
+      <div class="field"><label>الوصف</label><input id="attTitle" placeholder="مثال: أشعة بانورامية للفك العلوي"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-act="close" data-close="modalAtt">إلغاء</button>
+        <button type="submit" class="btn primary" id="attSave">رفع</button>
+      </div>
+    </form>
+    <div class="form-error" id="attError" hidden></div>
+  </div>
+</div>
+
+<!-- ============ عرض صورة ============ -->
+<div class="overlay" id="modalView" hidden>
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="viewTitle">صورة</h3><button class="icon-btn" data-act="close" data-close="modalView">✕</button></div>
+    <div class="att-viewer" id="viewBody"></div>
+  </div>
+</div>
+
+<!-- ============ وصفة طبية ============ -->
+<div class="overlay" id="modalRx" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3 id="rxTitle">وصفة طبية</h3><button class="icon-btn" data-act="close" data-close="modalRx">✕</button></div>
+    <form id="rxForm" autocomplete="off">
+      <input type="hidden" id="rfPatient">
+      <input type="hidden" id="rfAppt">
+      <div class="row2">
+        <div class="field"><label>الطبيب</label><select id="rfDoctor"></select></div>
+        <div class="field"><label>التاريخ</label><input type="date" id="rfDate"></div>
+      </div>
+      <div class="field">
+        <label>إضافة سريعة — اكتب أول حروف الدواء</label>
+        <div class="rx-quick">
+          <input id="rfQuick" list="rxMeds" placeholder="أموكسيسيلين…" autocomplete="off">
+          <button type="button" class="btn ghost sm" data-act="rx-add-line">أضف</button>
+        </div>
+        <datalist id="rxMeds"></datalist>
+      </div>
+      <div class="field"><label>الأدوية (سطر لكل دواء)</label>
+        <textarea id="rfItems" rows="5" placeholder="أموكسيسيلين 500 ملغ — كبسولة كل 8 ساعات لمدة 5 أيام"></textarea>
+      </div>
+      <div class="field"><label>تعليمات</label><input id="rfNotes" placeholder="اختياري — مثال: مع الطعام"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-act="close" data-close="modalRx">إلغاء</button>
+        <button type="submit" class="btn primary">حفظ الوصفة</button>
+      </div>
+    </form>
+    <div class="form-error" id="rxError" hidden></div>
+  </div>
+</div>
+
+<!-- ============ تذكير واتساب ============ -->
+<div class="overlay" id="modalWa" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>تذكير واتساب</h3><button class="icon-btn" data-act="close" data-close="modalWa">✕</button></div>
+    <p class="wa-note">الرسالة أدناه جاهزة — عدّلها كما تشاء ثم اضغط فتح واتساب. المريض: <b id="waPatient"></b></p>
+    <textarea id="waText" rows="6"></textarea>
+    <div class="modal-foot">
+      <button class="btn ghost" data-act="wa-copy">نسخ الرسالة</button>
+      <a class="btn primary" id="waLink" href="#" target="_blank" rel="noopener">فتح واتساب ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ إضافة / تعديل مريض ============ -->
+<div class="overlay" id="modalPtAdd" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3 id="ptAddTitle">إضافة مريض</h3><button class="icon-btn" data-act="close" data-close="modalPtAdd">✕</button></div>
+    <form id="ptAddForm" autocomplete="off">
+      <input type="hidden" id="pafId">
+      <div class="field"><label>الاسم *</label><input id="pafName" required></div>
+      <div class="field"><label>الجوال</label><input id="pafPhone" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"></div>
+      <div class="row2">
+        <div class="field"><label>تاريخ الميلاد</label><input type="date" id="pafDob"></div>
+        <div class="field"><label>الجنس</label>
+          <select id="pafGender"><option value="">—</option><option>ذكر</option><option>أنثى</option></select>
+        </div>
+      </div>
+      <div id="pafMedWrap" data-need="clinical">
+        <div class="field"><label>ملاحظات</label><textarea id="pafNotes" rows="2"></textarea></div>
+        <div class="pt-sec-title" style="padding:0 0 6px">التاريخ المرضي</div>
+        <div class="row2">
+          <div class="field"><label>حساسية</label><input id="pafAllergies" placeholder="مثال: بنسلين"></div>
+          <div class="field"><label>أمراض مزمنة</label><input id="pafChronic" placeholder="مثال: سكري"></div>
+        </div>
+        <div class="field"><label>أدوية يتناولها حالياً</label><textarea id="pafMeds" rows="2" placeholder="مثال: ميتفورمين 500"></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-act="close" data-close="modalPtAdd">إلغاء</button>
+        <button type="submit" class="btn primary">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div id="loading" class="loading" hidden>… جارٍ التحميل</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة المالك — عيادتي</title>
+<style>
+:root{--bg:#0b1220;--card:#141d2f;--line:#22304a;--ink:#e6edf7;--dim:#8fa2bd;
+--sky:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.7}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;
+align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+main{max-width:1000px;margin:0 auto;padding:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+padding:18px;margin-bottom:18px}
+h2{font-size:15px;margin:0 0 14px;color:var(--dim);font-weight:600}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+input,button{font:inherit}
+input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+background:#0d1626;color:var(--ink)}
+input:focus{outline:2px solid var(--sky);outline-offset:1px;border-color:transparent}
+button{padding:9px 16px;border-radius:9px;border:1px solid var(--line);
+background:#1b2740;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sky)}
+button.primary{background:var(--sky);color:#06111f;border-color:var(--sky);
+font-weight:600}
+button.ghost{background:transparent}
+button.danger{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:150px}
+.row>button{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);
+vertical-align:middle}
+th{color:var(--dim);font-weight:600;font-size:12px}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;
+border:1px solid}
+.b-ok{color:var(--ok);border-color:#1c6b52;background:#0d2a22}
+.b-trial{color:var(--warn);border-color:#7a5a12;background:#2a2210}
+.b-bad{color:var(--bad);border-color:#7a2a2a;background:#2a1313}
+.b-pend{color:#7dd3fc;border-color:#2b5a7a;background:#0d2233}
+.req{border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:10px}
+.req:last-child{margin-bottom:0}
+.req .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+margin-bottom:6px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;
+direction:ltr;display:inline-block}
+a{color:var(--sky);text-decoration:none}
+a:hover{text-decoration:underline}
+.dim{color:var(--dim);font-size:13px}
+.err{background:#2a1313;border:1px solid #7a2a2a;color:#fecaca;padding:10px 12px;
+border-radius:9px;margin-bottom:12px;white-space:pre-wrap}
+.ok{background:#0d2a22;border:1px solid #1c6b52;color:#bbf7e0;padding:10px 12px;
+border-radius:9px;margin-bottom:12px}
+.hidden{display:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{padding:6px 10px;font-size:13px}
+#login{max-width:400px;margin:12vh auto}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <h2>لوحة المالك</h2>
+    <div id="login-msg"></div>
+    <label for="pw">كلمة مرور اللوحة</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div style="margin-top:14px"><button class="primary" onclick="login()">دخول</button></div>
+    <p class="dim" style="margin-top:14px">لوحة مستقلة عن دخول العيادات: كلمة مرور واحدة لك أنت،
+    ولا تصلح لدخول أي عيادة.</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>لوحة المالك — العيادات</h1>
+    <button class="ghost" onclick="refresh()">تحديث</button>
+    <button class="ghost" onclick="logout()">خروج</button>
+  </header>
+  <main>
+    <div id="msg"></div>
+
+    <div class="card">
+      <h2>إضافة عيادة</h2>
+      <div class="row">
+        <div>
+          <label for="n-slug">المعرّف (بالإنجليزية، يظهر في الرابط)</label>
+          <input id="n-slug" placeholder="smile" autocapitalize="off">
+        </div>
+        <div>
+          <label for="n-name">اسم العيادة</label>
+          <input id="n-name" placeholder="عيادة الابتسامة">
+        </div>
+        <div>
+          <label for="n-days">أيام التجربة</label>
+          <input id="n-days" type="number" value="14" min="1" max="9999">
+        </div>
+        <button class="primary" onclick="createClinic()">إنشاء</button>
+      </div>
+      <p class="dim" style="margin:12px 0 0">سيصبح رابط العيادة
+        <span class="mono" id="url-preview">—</span></p>
+    </div>
+
+    <div class="card" id="pendingCard" hidden>
+      <h2>طلبات التسجيل الذاتي — بحاجة إلى قرارك</h2>
+      <div id="pendingList"></div>
+      <p class="dim" style="margin:12px 0 0">العيادة المعلّقة تعمل ببيانات تجريبية فقط،
+      ولا تستطيع إدخال بيانات مرضى حقيقيين حتى توافق. الموافقة تمنحها ١٤ يوماً تبدأ من لحظة الموافقة.</p>
+    </div>
+
+    <div class="card">
+      <h2>العيادات</h2>
+      <div id="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>كلمة مرور اللوحة</h2>
+      <div class="row">
+        <div><label for="p-old">الحالية</label>
+          <input id="p-old" type="password" autocomplete="current-password"></div>
+        <div><label for="p-new">الجديدة (10 خانات على الأقل)</label>
+          <input id="p-new" type="password" autocomplete="new-password"></div>
+        <button onclick="changePassword()">تغيير</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+var ROOT = location.hostname;               // e.g. admin.khalilclinic.dpdns.org
+var SUFFIX = ROOT.indexOf(".") > -1 ? ROOT.slice(ROOT.indexOf(".")) : "";
+
+function el(id){ return document.getElementById(id); }
+function show(id){ el(id).classList.remove("hidden"); }
+function hide(id){ el(id).classList.add("hidden"); }
+function say(text, kind){
+  el("msg").innerHTML = text ? '<div class="'+(kind||"ok")+'">'+esc(text)+'</div>' : "";
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function api(method, path, body){
+  return fetch(path, {
+    method: method,
+    headers: {"Content-Type":"application/json"},
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if(!r.ok){ throw new Error(j.error || ("خطأ "+r.status)); }
+      return j;
+    });
+  });
+}
+
+function boot(){
+  el("url-preview").textContent = "…" + SUFFIX;
+  el("n-slug").addEventListener("input", function(){
+    el("url-preview").textContent = (this.value.trim().toLowerCase() || "…") + SUFFIX;
+  });
+  api("GET","/api/admin/session").then(function(s){
+    if(!s.configured){
+      el("login-msg").innerHTML =
+        '<div class="err">لم تُضبط كلمة مرور اللوحة بعد.\n'+
+        'على السيرفر شغّل:  python3 adminctl.py passwd</div>';
+      return;
+    }
+    if(s.authed){ enter(); }
+  }).catch(function(e){ el("login-msg").innerHTML = '<div class="err">'+esc(e.message)+'</div>'; });
+}
+
+function login(){
+  api("POST","/api/admin/login",{password: el("pw").value}).then(function(){
+    el("pw").value = ""; el("login-msg").innerHTML = ""; enter();
+  }).catch(function(e){
+    el("login-msg").innerHTML = '<div class="err">'+esc(e.message)+'</div>';
+  });
+}
+function logout(){
+  api("POST","/api/admin/logout").then(function(){ location.reload(); });
+}
+function enter(){ hide("login"); show("app"); refresh(); }
+
+function refresh(){
+  api("GET","/api/admin/clinics").then(render).catch(function(e){ say(e.message,"err"); });
+}
+
+function subBadge(s){
+  if(!s) return '<span class="badge b-bad">لا قاعدة</span>';
+  if(s.status === "suspended") return '<span class="badge b-bad">موقوفة</span>';
+  if(s.status === "active") return '<span class="badge b-ok">مفعّلة</span>';
+  return '<span class="badge b-trial">تجربة</span>';
+}
+function statusBadge(st){
+  if(st === "pending") return '<span class="badge b-pend">قيد المراجعة</span>';
+  if(st === "rejected") return '<span class="badge b-bad">مرفوضة</span>';
+  return "";
+}
+
+/* Signups that came in through the public form. They are shown first and
+   apart, because a queue nobody notices is the same as no moderation at all. */
+function renderPending(rows){
+  var pending = rows.filter(function(c){ return c.status === "pending"; });
+  var card = el("pendingCard");
+  if(!pending.length){ card.hidden = true; el("pendingList").innerHTML = ""; return; }
+  card.hidden = false;
+  var h = "";
+  pending.forEach(function(c){
+    var ct = c.contact || {};
+    h += '<div class="req"><div class="top">'+
+      '<strong>'+esc(c.name)+'</strong>'+
+      '<span class="mono dim">'+esc(c.slug)+'</span>'+
+      '<span class="dim">'+esc(c.requested_at || c.created)+'</span>'+
+      '</div>'+
+      '<div class="dim">صاحب العيادة: '+esc(ct.name || "—")+
+      ' · جوال: <span class="mono">'+esc(ct.phone || c.phone || "—")+'</span>'+
+      (ct.ip ? ' · <span class="mono">'+esc(ct.ip)+'</span>' : '')+'</div>'+
+      '<div class="dim" style="margin:6px 0 10px"><a href="'+esc(c.url)+'" target="_blank">'+esc(c.url)+'</a></div>'+
+      '<div class="acts">'+
+        '<button class="primary" onclick="approve(\''+esc(c.slug)+'\')">موافقة</button>'+
+        '<button class="danger" onclick="reject(\''+esc(c.slug)+'\')">رفض</button>'+
+      '</div></div>';
+  });
+  el("pendingList").innerHTML = h;
+}
+
+function approve(slug){
+  api("POST","/api/admin/clinics/"+slug+"/approve")
+    .then(function(r){ say("وُوفق على «"+r.clinic.name+"» — ١٤ يوماً تبدأ الآن"); refresh(); })
+    .catch(function(e){ say(e.message,"err"); });
+}
+function reject(slug){
+  if(!confirm("رفض «"+slug+"»؟ رابطها سيتوقّف عن العمل. البيانات تبقى على القرص ولا تُحذف.")) return;
+  api("POST","/api/admin/clinics/"+slug+"/reject")
+    .then(function(r){ say("رُفضت «"+r.clinic.name+"»"); refresh(); })
+    .catch(function(e){ say(e.message,"err"); });
+}
+function daysText(s){
+  if(!s || !s.until) return "—";
+  var d = s.days_left;
+  var tail = d < 0 ? "منتهية" : (d + " يوماً");
+  return s.until + " · " + tail;
+}
+function kb(n){ return n > 1048576 ? (n/1048576).toFixed(1)+" م.ب"
+                                    : Math.max(1, Math.round(n/1024))+" ك.ب"; }
+
+function render(data){
+  var rows = data.clinics || [];
+  renderPending(rows);
+  if(!rows.length){
+    el("list").innerHTML = '<p class="dim">لا عيادات بعد. أضف الأولى من الأعلى.</p>';
+    return;
+  }
+  var h = '<table><thead><tr><th>العيادة</th><th>الحالة</th><th>الرابط</th>'+
+          '<th>المرضى</th><th>الحجم</th><th>إجراءات</th></tr></thead><tbody>';
+  rows.forEach(function(c){
+    var dead = (c.status === "pending" || c.status === "rejected");
+    h += '<tr>'+
+      '<td><strong>'+esc(c.name)+'</strong><br><span class="dim mono">'+esc(c.slug)+'</span></td>'+
+      '<td>'+statusBadge(c.status)+' '+subBadge(c.sub)+
+        '<br><span class="dim">'+esc(daysText(c.sub))+'</span></td>'+
+      '<td><a class="mono" href="'+esc(c.url)+'" target="_blank">'+esc(c.url)+'</a></td>'+
+      '<td>'+c.patients+'</td>'+
+      '<td class="dim">'+kb(c.size)+'</td>'+
+      '<td><div class="acts">'+
+        (dead
+          ? '<button onclick="extend(\''+esc(c.slug)+'\',30)">+30 يوم</button>'
+          : '<button onclick="extend(\''+esc(c.slug)+'\',30)">+30 يوم</button>'+
+            '<button onclick="extend(\''+esc(c.slug)+'\',365)">+سنة</button>'+
+            (c.sub && c.sub.status === "suspended"
+              ? '<button onclick="resume(\''+esc(c.slug)+'\')">إعادة تفعيل</button>'
+              : '<button class="danger" onclick="suspend(\''+esc(c.slug)+'\')">إيقاف</button>'))+
+      '</div></td></tr>';
+  });
+  el("list").innerHTML = h + "</tbody></table>";
+}
+
+function createClinic(){
+  var slug = el("n-slug").value.trim().toLowerCase();
+  var name = el("n-name").value.trim();
+  var days = parseInt(el("n-days").value, 10) || 14;
+  if(!slug){ say("اكتب معرّف العيادة أولاً","err"); return; }
+  api("POST","/api/admin/clinics",{slug:slug,name:name,days:days})
+    .then(function(r){
+      say("أُنشئت «"+r.clinic.name+"» على "+r.clinic.url);
+      el("n-slug").value = ""; el("n-name").value = "";
+      refresh();
+    }).catch(function(e){ say(e.message,"err"); });
+}
+
+function extend(slug, days){
+  api("POST","/api/admin/clinics/"+slug+"/extend",{days:days})
+    .then(function(r){ say("مُدّت «"+r.clinic.name+"» إلى "+r.clinic.sub.until); refresh(); })
+    .catch(function(e){ say(e.message,"err"); });
+}
+function suspend(slug){
+  if(!confirm("إيقاف «"+slug+"»؟ سيرى موظفوها شاشة الإيقاف فوراً، والبيانات تبقى سليمة.")) return;
+  api("POST","/api/admin/clinics/"+slug+"/suspend")
+    .then(function(r){ say("أُوقفت «"+r.clinic.name+"»"); refresh(); })
+    .catch(function(e){ say(e.message,"err"); });
+}
+function resume(slug){
+  api("POST","/api/admin/clinics/"+slug+"/resume",{days:30})
+    .then(function(r){ say("أُعيد تفعيل «"+r.clinic.name+"» 30 يوماً"); refresh(); })
+    .catch(function(e){ say(e.message,"err"); });
+}
+
+function changePassword(){
+  api("POST","/api/admin/password",{current: el("p-old").value, new: el("p-new").value})
+    .then(function(){
+      el("p-old").value = ""; el("p-new").value = "";
+      say("تغيّرت كلمة المرور.");
+    }).catch(function(e){ say(e.message,"err"); });
+}
+
+boot();
+</script>
+</body>
+</html>

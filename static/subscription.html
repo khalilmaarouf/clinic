@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الاشتراك — عيادتي</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="login-body">
+
+<div class="login-card sub-card">
+  <div class="login-logo" id="subIcon">🦷</div>
+  <h1 id="subTitle">عيادتي</h1>
+  <p class="login-sub" id="subClinic"></p>
+
+  <div class="sub-state" id="subState"></div>
+  <p class="login-hint" id="subDetail"></p>
+
+  <form id="subForm" autocomplete="off" hidden>
+    <div class="field">
+      <label>كود التفعيل</label>
+      <input id="subCode" dir="ltr" autocomplete="off"
+             placeholder="MYD-YYYYMMDD-XXXX-XXXX-XXXX">
+    </div>
+    <button class="btn primary wide" type="submit" id="subBtn">تفعيل</button>
+    <div class="form-error" id="subError" hidden></div>
+  </form>
+
+  <p class="login-hint" id="subLoginHint" hidden>
+    الدخول بحساب المدير مطلوب لإدخال الكود — <a href="/login.html">تسجيل الدخول</a>
+  </p>
+
+  <div class="sub-inst">
+    <span>معرّف هذا التنصيب</span>
+    <code id="subInstance" dir="ltr">—</code>
+  </div>
+  <p class="login-hint">أرسل هذا المعرّف للحصول على كود التفعيل الخاص بعيادتك.</p>
+
+  <a class="btn ghost wide" id="subBack" href="/" hidden>العودة إلى النظام</a>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let STATE = null;
+
+function fmt(iso) {
+  // keep it readable in Arabic: 2027-12-31 → 31/12/2027
+  const [y, m, d] = (iso || "").split("-");
+  return d ? `${d}/${m}/${y}` : iso || "—";
+}
+
+function render(d) {
+  STATE = d;
+  $("#subClinic").textContent = d.clinic_name || "";
+  $("#subInstance").textContent = d.instance_id || "—";
+
+  let title, state, detail, tone;
+  if (d.locked && d.reason === "suspended") {
+    title = "اشتراك النظام موقوف";
+    state = "موقوف";
+    detail = "تواصل مع الدعم لإعادة التفعيل.";
+    tone = "bad";
+  } else if (d.locked) {
+    title = "انتهى اشتراك النظام";
+    state = "منتهي";
+    detail = `انتهت الصلاحية بتاريخ ${fmt(d.until)}. أدخل كود التفعيل للمتابعة — بياناتك كلها محفوظة كما هي.`;
+    tone = "bad";
+  } else if (d.is_trial) {
+    title = "فترة تجريبية";
+    state = d.days_left === 0 ? "ينتهي اليوم" : `${d.days_left} يوم متبقٍ`;
+    detail = `تجربتك المجانية سارية حتى ${fmt(d.until)}.`;
+    tone = d.days_left <= 5 ? "warn" : "ok";
+  } else {
+    title = "اشتراك فعّال";
+    state = `حتى ${fmt(d.until)}`;
+    detail = `الاشتراك ساري — ${d.days_left} يوم متبقٍ.`;
+    tone = d.days_left <= 5 ? "warn" : "ok";
+  }
+
+  $("#subTitle").textContent = title;
+  $("#subState").textContent = state;
+  $("#subState").className = "sub-state " + tone;
+  $("#subDetail").textContent = detail;
+
+  // Only an administrator can redeem a code; anyone else sees how to get there.
+  $("#subForm").hidden = !d.can_activate;
+  $("#subLoginHint").hidden = !!(d.can_activate || d.authed);
+  // No point offering a way back into a system that is closed.
+  $("#subBack").hidden = !!d.locked;
+  $("#subIcon").textContent = d.locked ? "🔒" : "🦷";
+}
+
+async function load() {
+  try {
+    const r = await fetch("/api/subscription");
+    render(await r.json());
+  } catch (_) {
+    $("#subDetail").textContent = "تعذّر قراءة حالة الاشتراك — تحقّق من الاتصال بالخادم.";
+  }
+}
+
+$("#subForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = $("#subError");
+  const btn = $("#subBtn");
+  err.hidden = true;
+  btn.disabled = true;
+  btn.textContent = "… جارٍ التحقق";
+  try {
+    const r = await fetch("/api/subscription/activate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: $("#subCode").value }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "تعذّر التفعيل");
+    location.href = "/";
+  } catch (e) {
+    err.textContent = e.message;
+    err.hidden = false;
+    btn.disabled = false;
+    btn.textContent = "تفعيل";
+  }
+});
+
+load();
+</script>
+</body>
+</html>
